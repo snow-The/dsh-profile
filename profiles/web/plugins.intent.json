@@ -13,7 +13,7 @@
     "runtime 是这份 profile 瞄准的宿主世代。它不写进产物，只用于推导期的自检：",
     "凡是能从 npm 元数据判定 peer 的都在 derive 里核对，判定不了的（github:/file: 依赖）留给宿主门禁。"
   ],
-  "runtime": "0.2.2-rc.3",
+  "runtime": "0.2.2-rc.5",
   "$comment_hostBundles": [
     "由宿主自己提供、不该出现在 dependencies 里的层。",
     "2026-11-12 实测：宿主 node_modules 里自带 @deepseek-ai/* 套件。",
@@ -21,8 +21,7 @@
   ],
   "hostBundles": [
     "@deepseek-ai/dsh-base",
-    "@deepseek-ai/dsh-web-app",
-    "@deepseek-ai/dsh-experimental-terminal-bundle"
+    "@deepseek-ai/dsh-web-app"
   ],
   "$comment_agentTeam": [
     "2026-11-14：dsh-experimental-agent-team-profile 从 0.2.2-rc.2 起不再随引擎发布。",
@@ -39,11 +38,11 @@
     "装官方 bundle 也要钉版本：npm 的 latest dist-tag 可能停在 alpha（terminal bundle 的 latest 是 0.2.1-alpha.2，而引擎是 0.2.2-rc.1）。"
   ],
   "npm": {
-    "@deepseek-ai/dsh-agent-team": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-tool-agent-team": "0.2.2-rc.3",
-    "@mars-sea/dsh-commandcode-provider": "0.17.2",
-    "@tt-a1i/archify-dsh": "1.0.0",
-    "dsh-plugin-wallpaper-engine": "1.4.2"
+    "@deepseek-ai/dsh-agent-team": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-tool-agent-team": "0.2.2-rc.5",
+    "@mars-sea/dsh-commandcode-provider": "0.19.0",
+    "@tt-a1i/archify-dsh": "1.2.0",
+    "dsh-plugin-wallpaper-engine": "1.4.3"
   },
   "$comment_patchPlugins": [
     "用 cordis.patch.yml 的 - id/name 行挂载的插件（不是 bundle，不进 dsh.profile.bundles）。",
@@ -100,12 +99,17 @@
   ],
   "derivedOverridesFrom": [],
   "$comment_local": [
-    "留空：所有自研插件都已有 GitHub remote，意圖只寫 github:（可攜）。",
-    "線上 profile 用 `--prefer-local` 把 github: 換成機器上的工作副本（file:），這樣未推送的改動不會被回退。",
-    "只有在「沒有 remote」的插件才需要在這裡寫 ~/ 路徑。",
     "2026-11-14：本機有兩個沒有 remote 的本地包，只存在於線上 profile，不進意圖 ——",
     "  @snow-the/dsh-video（link:~/source/repos/dsh-video）與 @local/dsh-cache-guard（link:~/source/repos/dsh-cache-guard）。",
-    "  它們是機器專屬的，寫進意圖會讓別台機器 derive 出斷鏈的 file: 依賴。"
+    "  它們是機器專屬的，寫進意圖會讓別台機器 derive 出斷鏈的 file: 依賴。",
+    "2026-11-29 實測（git remote get-url origin，每個都跑一次）：線上 profile 共 **5 個**機器專屬 bundle，不是 2 個 ——",
+    "  @snow-the/dsh-video：**有 remote**（應該進意圖，這裡是缺口），link:~/source/repos/dsh-video",
+    "  @local/dsh-cache-guard：沒有 remote，link:~/source/repos/dsh-cache-guard",
+    "  @snow-the/dsh-team-default：沒有 remote，file:~/source/repos/dsh-workspace/plugins/dsh-team-default",
+    "  @snow-the/dsh-flow-analyzer：沒有 remote，file:~/source/repos/dsh-flow-analyzer",
+    "  @snow-the/dsh-tavernlike：沒有 remote，file:~/source/repos/dsh-tavernlike",
+    "  沒有 remote 的三個（team-default／flow-analyzer／tavernlike）照同一條規則不進意圖；",
+    "  它們由 `--prefer-local` 期間掛上，意圖只記得「這裡有五個機器專屬的」這個事實。"
   ],
   "local": {},
   "$comment_buildDeps": [
@@ -164,7 +168,6 @@
     "@snow-the/dsh-orchestrator",
     "dsh-plugin-wallpaper-engine",
     "@snow-the/dsh-skin-own",
-    "@snow-the/dsh-we-plus",
-    "@deepseek-ai/dsh-experimental-terminal-bundle"
+    "@snow-the/dsh-we-plus"
   ]
 }
