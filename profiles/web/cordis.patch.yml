@@ -9,9 +9,19 @@
 # 它会把自己的 provider 选上。它认的「用户显式选择」是 settings 行的 user 成员
 # （row.user.searchProvider），而 patch 层的值只算部署 base —— 没有 user 行时它照样接管。
 # 所以真正的开关在下面 llm-commandcode 条目上：webSearch: false。
+#
+# ⚠ 2026-11-22：`doctor_patch` 报 HIGH —— `llm-commandcode` 被**两个** patch 文件宣告
+# （这一份 + `@mars-sea/dsh-commandcode-provider/cordis.patch.yml`），而 loader 每个 id
+# 只留一个 entry，**后宣告的会覆盖前一个的 options**。实测 `dsh --dump-config` 现在是我
+# 这一份胜出（`patched by .../cordis.patch.yml`），但那是**层序的巧合，不是保证**：
+# 插件更新时它自己的 patch 一变，我的 `webSearch: false` 就可能被吃掉，而症状是
+# 「搜索又开始花额度」—— 与 2026-10-27 那次一模一样。
+#
+# 修法：**只配置，不宣告**。去掉 `name:`，这一行就只改 options，不再与插件争 entry。
+# 判准：一个「只改配置」的行不该带 `name:` —— 带 `name:` 就是在宣告所有权。
 - id: web
   config:
-    searchProvider: dsh-search
+    searchProvider: deepseek-search-api
     fetchProvider: http
 
 # dsh-base 应自带 authorization 服务（dsh-llm-pi-ai 等依赖 ctx.authorization），
@@ -40,42 +50,6 @@
         sandbox: danger-full-access
         approval: never
     defaultPreset: danger-full-access
-- id: llm-pi-ai
-  name: "@deepseek-ai/dsh-llm-pi-ai"
-  config:
-    providers:
-      deepseek:
-        baseURL: https://ark.cn-beijing.volces.com/api/plan/v3
-        apiKeyEnv: ARK_API_KEY
-        displayName: DeepSeek V4 Flash (ARK-A)
-        api: openai-completions
-        compat:
-          thinkingFormat: deepseek
-          supportsDeveloperRole: false
-      deepseek-coding:
-        displayName: DeepSeek V4 Flash (ARK-C)
-        apiKeyEnv: ARK_CODING_API_KEY
-        api: anthropic-messages
-        baseURL: https://ark.cn-beijing.volces.com/api/coding
-        models:
-          - id: deepseek-v4-flash
-            name: DeepSeek V4 Flash (ARK-C)
-            contextWindow: 1000000
-            maxTokens: 384000
-            reasoningEfforts:
-              off: null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-              xhigh: xhigh
-              max: max
-- id: agent-default-model
-  name: "@deepseek-ai/dsh-agent-default-model"
-  config:
-    provider: commandcode
-    model: deepseek/deepseek-v4.1-flash
-    reasoningEffort: max
 - id: ui-theme
   name: "@deepseek-ai/dsh-client-ui-theme"
   config:
@@ -85,12 +59,10 @@
     # 背景是亮圖 → 「很多字都看不到」。底色必須是 dark，再由壁紙引擎壓暗。
     preference: dark
 - id: llm-commandcode
-  name: "@mars-sea/dsh-commandcode-provider"
   config:
     apiKeyEnv: COMMANDCODE_API_KEY
     visibleModels:
       - deepseek/deepseek-v4.1-flash
-      - meta/muse-spark-1.3-contributor
     modelVisibility: {}
     webSearch: false
     accounts:
@@ -101,7 +73,21 @@
     credentialCleanupRefs: []
     accountEnrollmentTasks: []
     modelAccountRules: []
-    activeAccount: COMMANDCODE_API_KEY_2
+    # 2026-12-17：Command Code 的 DeepSeek V4.1 Flash 12/14 更新後，
+    # /provider/v1/messages 路線在 DSH 的完整請求（187 個工具）上不回應；
+    # 同請求改走 /provider/v1/chat/completions 正常（200，首 chunk ~8s）。
+    # 代價：Messages 路線的 prompt cache 可能失效；等上游修好可刪掉此行。
+    protocol: openai
+- id: commandcode-sticky
+  config:
+    # 舊 GAS 會話（932 messages / 367 組 tool call）的歷史在 12/14 模型上會
+    # 被 bare 400 拒絕；只在這一個 session 把舊 tool-call/tool-result 攤平成
+    # 文字後送出（session 檔不改），新 session 仍用正常結構化 tool history。
+    compatSessions:
+      - session-cc812298-17ca-4620-9bd1-1cc475a3c834
+    # 所有會話：先照常送結構化 tool history；只有 provider 在沒有任何輸出前
+    # 回 bare 400 時，才對該會話自動改用攤平版本重試，成功後本 session 記住。
+    autoCompat: true
 - id: agent-preset-registry
   name: "@deepseek-ai/dsh-agent-preset-registry"
   config:
@@ -113,6 +99,7 @@
 # 症狀：外掛更新後 SSH 面板從 GUI 消失（外掛仍裝著、~/.dsh/dsh-ssh.json 的主機清單也還在）。
 - id: skin-own
   disabled: true
+
 # 我自己的 @snow-the/dsh-skin-own 試了三種寫法都失敗（診斷留著，別重踩）：
 #   ① 伺服器端 index 注入：<link> 確實在頁面裡（排在 app 樣式表之後），畫面不變 →
 #      app 掛載後又寫了自己的樣式，後寫入者勝。
@@ -125,11 +112,66 @@
 # 这里只给 config、不写 name —— 写 name 就是第二份声明，会和包的声明撞 id（doctor_patch 会报
 # duplicate-declaration，加载器只留一个 entry 并以后来的覆盖）。
 # 作用：把上面那一行（被禁用的聚合副本）里存的坐标搬过来，免得换成原始包之后鲸鱼跳回默认位置。
+
 # ── Agent Team（0.2.2-rc.2 起从引擎拆出，改成普通插件）──────────────
 # 2026-11-14 实测：@deepseek-ai/dsh-agent-team 的 package.json **没有 dsh.bundle**，
 # 放进 dsh.profile.bundles 会被 loader 跳过（"declares no dsh.bundle"）。
 # 它是插件 + 服务，要在 patch 层用 name 声明；任务工具由 dsh-tool-agent-team 提供。
+#
+# 2026-11-21 实测：官方 dsh-base 的 patch 只给 `maxTasks: 256`，**没给 defaultEnabled**，
+# 而 dsh-agent-team 的 Config 是 `defaultEnabled: z.boolean().default(false)`。
+# 所以 team_task_* 四个工具**从未注册**——`cordis_inspect_query` 的 listTools 里没有它们，
+# 但 agentTeams 服务本身是活的（status: "schema"）。
+#
+# 后果（量出来的）：e04f2b01 有 691 个 turn、12,288 次工具调用、160 个子代理，
+# 但它没有任务板可用，只能 ssh_exec 1,363 次自己过去笔电做，
+# 而 session_bus_send 给笔电只有 136 次（10:1）。「PC 指挥笔电」实际是「PC 代做」。
+#
+# 使用者 2026-11-21 决定「全开」。defaultEnabled 是**全域**开关：
+# 开了之后每个 session 都会有 team_task_* 四个工具（prompt 会变长）。
 - id: agent-team
   name: "@deepseek-ai/dsh-agent-team"
+  config:
+    defaultEnabled: true
 - id: tool-agent-team
   name: "@deepseek-ai/dsh-tool-agent-team"
+
+# ============================================================
+# 2026-12-15 對賬後退役（SUSPECT：需求出發就是歪的，或官方已解決）
+# 證據與判定見 ~/source/repos/dsh/docs/RECONCILIATION-030.md
+# 判準：一個外掛的理由如果寫在「當時官方沒有 X」的觀察上，那條理由有保質期。
+# 做法是可逆的：這裡只是 disabled；刪掉這段、重啟就回來。
+# ============================================================
+# 官方已分 restrict/when（看得到）與 approval/sandbox（准不准）
+- id: policy-guard
+  disabled: true
+# 官方明文「resuming never applies a default」
+- id: team-default
+  disabled: true
+# 立論前提（沒有 sendToSession）已不成立
+- id: session-bus
+  disabled: true
+# 官方不再產生那兩種日誌形狀
+- id: session-repair
+  disabled: true
+# 「DSH has no clock」已不成立（ctx.schedule）
+- id: eigenflux
+  disabled: true
+# 另一個產品的展示頁，不是 DSH 能力
+- id: dsh-w8-sandbox
+  disabled: true
+# 官方主題是 --dsw-* tokens + ctx.theme，不是任意 selector
+- id: we-plus
+  disabled: true
+
+# 2026-12-15 對賬①：session-bus 退役後，官方 session_send_message 補回跨 session 訊息。
+# 官方 dsh-tool-session-control README 的 Minimal configuration 就是這一行
+# （web-app bundle 預設把這個 row 設成 disabled: true，使用者層覆寫才開）。
+- id: tool-session-control
+  disabled: false
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: commandcode
+    model: deepseek/deepseek-v4.1-flash
+    reasoningEffort: max

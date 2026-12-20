@@ -96,7 +96,7 @@ node scripts/derive-profile.mjs --write --prefer-local --out "$env:USERPROFILE\.
 
 ```powershell
 # 1. 引擎（版本見 intent 的 runtime 欄位，別讓 latest dist-tag 決定）
-npx @deepseek-ai/dsh@0.2.2-rc.1 --version
+npx @deepseek-ai/dsh@0.3.0-rc.4 --version
 # 2. profile
 git clone https://github.com/snow-The/dsh-profile; cd dsh-profile/profiles/web
 pnpm install
@@ -117,4 +117,3 @@ dsh --profile web
 2. **建置產物必須入庫**：`main` 指向 `dist/index.js`，但 `.gitignore` 裡寫著
    `dist/` —— 發出去的倉庫就沒有入口檔。本機跑過 `build` 所以看不出來，
    新機器裝完是一個空殼。
-

@@ -3,9 +3,13 @@
   "private": true,
   "packageManager": "pnpm@10.14.0",
   "dependencies": {
-    "@deepseek-ai/dsh-agent-team": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-tool-agent-team": "0.2.2-rc.5",
-    "@mars-sea/dsh-commandcode-provider": "0.19.0",
+    "@deepseek-ai/dsh-agent-team": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-connectors": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-exec-host": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-session-auto-resume": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-timeline": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tool-agent-team": "0.3.0-rc.4",
+    "@mars-sea/dsh-commandcode-provider": "0.21.2",
     "@snow-the/dsh-agent-reach": "github:snow-The/dsh-agent-reach",
     "@snow-the/dsh-alexlib": "github:snow-The/dsh-alexlib",
     "@snow-the/dsh-automation": "github:snow-The/dsh-automation",
@@ -34,12 +38,12 @@
     "@snow-the/dsh-snapshot": "github:snow-The/dsh-snapshot",
     "@snow-the/dsh-ssh": "github:snow-The/dsh-ssh",
     "@snow-the/dsh-toolbox": "github:snow-The/dsh-toolbox",
+    "@snow-the/dsh-video": "github:snow-The/dsh-video",
     "@snow-the/dsh-w8-sandbox": "github:snow-The/dsh-w8-sandbox",
     "@snow-the/dsh-we-plus": "github:snow-The/dsh-we-plus",
     "@snow-the/dsh-worklog": "github:snow-The/dsh-worklog",
     "@tt-a1i/archify-dsh": "1.2.0",
-    "dsh-ark-plan": "github:snow-The/dsh-ark-plan",
-    "dsh-plugin-wallpaper-engine": "1.4.3"
+    "dsh-plugin-wallpaper-engine": "1.5.4"
   },
   "dsh": {
     "profile": {
@@ -56,14 +60,18 @@
         "@snow-the/dsh-automation",
         "@snow-the/dsh-worklog",
         "@tt-a1i/archify-dsh",
-        "dsh-ark-plan",
         "@mars-sea/dsh-commandcode-provider",
         "@snow-the/dsh-plugin-levels",
         "@snow-the/dsh-agent-reach",
         "@snow-the/dsh-orchestrator",
-        "dsh-plugin-wallpaper-engine",
         "@snow-the/dsh-skin-own",
-        "@snow-the/dsh-we-plus"
+        "@snow-the/dsh-we-plus",
+        "@snow-the/dsh-video",
+        "dsh-plugin-wallpaper-engine",
+        "@deepseek-ai/dsh-timeline",
+        "@deepseek-ai/dsh-client-ui-connectors",
+        "@deepseek-ai/dsh-session-auto-resume",
+        "@deepseek-ai/dsh-client-ui-exec-host"
       ],
       "patchReload": "live"
     }

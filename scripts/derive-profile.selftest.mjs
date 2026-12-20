@@ -28,10 +28,11 @@ function scaffold() {
   fs.mkdirSync(path.join(dst, 'profiles', 'web'), { recursive: true });
   fs.mkdirSync(path.join(dst, 'scripts'), { recursive: true });
   for (const rel of [
-    'profiles/web/plugins.intent.json',
-    'profiles/web/package.json',
-    'profiles/web/pnpm-workspace.yaml',
-  ]) fs.copyFileSync(path.join(ROOT, rel), path.join(dst, rel));
+      'profiles/web/plugins.intent.json',
+      'profiles/web/package.json',
+      'profiles/web/pnpm-workspace.yaml',
+      'profiles/web/cordis.patch.yml',
+    ]) fs.copyFileSync(path.join(ROOT, rel), path.join(dst, rel));
   fs.copyFileSync(path.join(ROOT, 'scripts', 'derive-profile.mjs'), path.join(dst, 'scripts', 'derive-profile.mjs'));
   fs.copyFileSync(path.join(ROOT, 'scripts', 'npm-view.mjs'), path.join(dst, 'scripts', 'npm-view.mjs'));
   return dst;

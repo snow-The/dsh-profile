@@ -42,10 +42,10 @@ onlyBuiltDependencies:
   - "@snow-the/dsh-snapshot"
   - "@snow-the/dsh-ssh"
   - "@snow-the/dsh-toolbox"
+  - "@snow-the/dsh-video"
   - "@snow-the/dsh-w8-sandbox"
   - "@snow-the/dsh-we-plus"
   - "@snow-the/dsh-worklog"
-  - "dsh-ark-plan"
   # --- npm deps that declare a build script ---
   - "@mars-sea/dsh-commandcode-provider"
   # --- transitive native/tooling packages declared in plugins.intent.json buildDeps ---
