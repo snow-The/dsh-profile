@@ -9,7 +9,7 @@
     "@deepseek-ai/dsh-session-auto-resume": "0.3.0-rc.4",
     "@deepseek-ai/dsh-timeline": "0.3.0-rc.4",
     "@deepseek-ai/dsh-tool-agent-team": "0.3.0-rc.4",
-    "@mars-sea/dsh-commandcode-provider": "0.21.2",
+    "@mars-sea/dsh-commandcode-provider": "0.21.5",
     "@snow-the/dsh-agent-reach": "github:snow-The/dsh-agent-reach",
     "@snow-the/dsh-alexlib": "github:snow-The/dsh-alexlib",
     "@snow-the/dsh-automation": "github:snow-The/dsh-automation",
